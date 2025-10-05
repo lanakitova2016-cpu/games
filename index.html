@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<title>Интерактивное уравнение с картинками</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Press Start 2P', cursive, monospace;
+    padding: 20px;
+    margin: 0 auto;
+    max-width: 100vw;
+    box-sizing: border-box;
+
+    background-image: url('https://i.ibb.co/nqBSySHH/Picsart-25-10-05-22-52-34-386.jpg');
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    background-color: #f0f0f0;
+
+    color: white;
+    font-size: 15px;
+  }
+
+  h2 { text-align: center; margin-bottom: 20px; }
+  .container { display: flex; justify-content: space-between; gap: 40px; margin-bottom: 30px; max-width: 100%; box-sizing: border-box; }
+  .group {
+    border: 1px solid #ccc;
+    padding: 10px;
+    border-radius: 5px;
+    flex: 1;
+    min-width: 150px;
+  }
+  .group h3 { margin-top: 0; text-align: center; }
+  .pics {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .pic {
+    cursor: pointer;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .pic.selected {
+    border-color: #007bff;
+    box-shadow: 0 0 10px #007bff;
+  }
+  #message {
+    font-weight: bold;
+    font-size: 16px;
+    min-height: 40px;
+    margin: 15px 0;
+    text-align: center;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  #solved h3 {
+    text-align: center;
+  }
+  .equation-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .equation-row img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    border-radius: 5px;
+    border: 1px solid #ddd;
+  }
+  .plus-equal {
+    font-size: 24px;
+    font-weight: bold;
+    user-select: none;
+  }
+
+  #congratMessage {
+    font-weight: bold;
+    font-size: 20px;
+    color: #4CAF50; /* зелёный цвет */
+    text-align: center;
+    margin-top: 30px;
+    display: none;
+  }
+
+  /* Адаптивность */
+  @media (max-width: 375px) {
+    body {
+      font-size: 14px;
+      padding: 10px;
+    }
+    .pic, .equation-row img {
+      width: 100px !important;
+      height: 100px !important;
+    }
+    .plus-equal {
+      font-size: 28px;
+    }
+    #message {
+      font-size: 14px;
+      min-height: 50px;
+      margin: 10px 0;
+    }
+  }
+
+  @media (376px <= width <= 600px) {
+    body {
+      font-size: 14px;
+      padding: 15px;
+    }
+    .pic, .equation-row img {
+      width: 85px !important;
+      height: 85px !important;
+    }
+    .plus-equal {
+      font-size: 26px;
+    }
+    #message {
+      font-size: 15px;
+      min-height: 40px;
+      margin: 12px 0;
+    }
+  }
+
+  @media (min-width: 601px) {
+    body {
+      font-size: 16px;
+      padding: 20px;
+    }
+    .pic, .equation-row img {
+      width: 80px !important;
+      height: 80px !important;
+    }
+    .plus-equal {
+      font-size: 24px;
+    }
+    #message {
+      font-size: 16px;
+      min-height: 40px;
+      margin: 15px 0;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<h2>Соберите мемы: выберите 1 и 2 слагаемое</h2>
+
+<div class="container">
+  <div class="group" id="group1">
+    <h3>Первое слагаемое</h3>
+    <div class="pics" id="firstPics"></div>
+  </div>
+  <div class="group" id="group2">
+    <h3>Второе слагаемое</h3>
+    <div class="pics" id="secondPics"></div>
+  </div>
+</div>
+
+<div id="message"></div>
+
+<div class="group" id="solved">
+  <h3>Решённые мемные уравнения</h3>
+</div>
+
+<div id="congratMessage">Поздравляем! Все уравнения собраны! Сделайте скриншот для подтверждения</div>
+
+<script>
+  const equations = [
+    {
+      first: 'https://i.ibb.co/tP1bC0Xp/image.jpg',
+      second: 'https://i.ibb.co/MyqYhRDK/image.jpg',
+      answer: 'https://i.ibb.co/wrJCvJhd/image.jpg'
+    },
+    {
+      first: 'https://i.ibb.co/1f2Qbqrm/image.jpg',
+      second: 'https://i.ibb.co/YF5dhDMf/image.jpg',
+      answer: 'https://i.ibb.co/LDjZmHYH/image.png'
+    },
+    {
+      first: 'https://i.ibb.co/x0XVFh0/image.jpg',
+      second: 'https://i.ibb.co/hxTDsDJs/image.jpg',
+      answer: 'https://i.ibb.co/JjWJmzg4/image.jpg'
+    },
+    {
+      first: 'https://i.ibb.co/N6PqgPFZ/image.jpg',
+      second: 'https://i.ibb.co/cSMHwyyj/image.jpg',
+      answer: 'https://i.ibb.co/XfT7JSq1/image.jpg'
+    },
+    {
+      first: 'https://i.ibb.co/6c97V4CB/image.jpg',
+      second: 'https://i.ibb.co/9HBJ8Qbv/image.jpg',
+      answer: 'https://i.ibb.co/R4jGZQK5/Picsart-25-10-05-17-22-02-881.jpg'
+    }
+  ];
+
+  const firstPicsDiv = document.getElementById('firstPics');
+  const secondPicsDiv = document.getElementById('secondPics');
+  const solvedDiv = document.getElementById('solved');
+  const messageDiv = document.getElementById('message');
+  const congratsDiv = document.getElementById('congratMessage');
+
+  let selectedFirst = null;
+  let selectedSecond = null;
+
+  const firstSet = [...new Map(equations.map(eq => [eq.first, eq])).values()];
+  const secondSet = [...new Map(equations.map(eq => [eq.second, eq])).values()];
+
+  function shuffle(array) {
+    for(let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+  }
+
+  shuffle(firstSet);
+  shuffle(secondSet);
+
+  function createSelectablePic(src, container, isFirst) {
+    const img = document.createElement('img');
+    img.src = src;
+    img.className = 'pic';
+    img.title = 'Кликните, чтобы выбрать';
+    img.addEventListener('click', () => {
+      if(isFirst) {
+        if(selectedFirst === img) {
+          img.classList.remove('selected');
+          selectedFirst = null;
+        } else {
+          if(selectedFirst) selectedFirst.classList.remove('selected');
+          img.classList.add('selected');
+          selectedFirst = img;
+        }
+      } else {
+        if(selectedSecond === img) {
+          img.classList.remove('selected');
+          selectedSecond = null;
+        } else {
+          if(selectedSecond) selectedSecond.classList.remove('selected');
+          img.classList.add('selected');
+          selectedSecond = img;
+        }
+      }
+      checkPair();
+    });
+    container.appendChild(img);
+  }
+
+  firstSet.forEach(eq => createSelectablePic(eq.first, firstPicsDiv, true));
+  secondSet.forEach(eq => createSelectablePic(eq.second, secondPicsDiv, false));
+
+  const solvedPairs = new Set();
+
+  function checkPair() {
+    messageDiv.textContent = '';
+    if(selectedFirst && selectedSecond) {
+      const match = equations.find(eq => eq.first === selectedFirst.src && eq.second === selectedSecond.src);
+      if(match) {
+        const pairKey = match.first + '|' + match.second;
+        if(solvedPairs.has(pairKey)) {
+          messageDiv.style.color = 'orange';
+          messageDiv.textContent = 'Эту пару вы уже собрали';
+          clearSelection();
+          return;
+        }
+        messageDiv.style.color = 'green';
+        messageDiv.textContent = 'Правильно! ✔';
+
+        solvedPairs.add(pairKey);
+
+        addEquationRow(match);
+
+        removePic(selectedFirst);
+        removePic(selectedSecond);
+
+        clearSelection();
+
+        if(solvedPairs.size === equations.length) {
+          messageDiv.style.color = 'blue';
+          messageDiv.textContent = '';
+          // Скрываем только заголовок, чтобы сохранить уравнения
+          const solvedHeader = document.querySelector('#solved h3');
+          if (solvedHeader) solvedHeader.style.display = 'none';
+          congratsDiv.style.display = 'block'; // показываем поздравление
+        }
+      } else {
+        messageDiv.style.color = 'red';
+        messageDiv.textContent = 'Неправильно, попробуйте другую пару.';
+      }
+    }
+  }
+
+  function addEquationRow(eq) {
+    const row = document.createElement('div');
+    row.className = 'equation-row';
+
+    const img1 = document.createElement('img');
+    img1.src = eq.first;
+    row.appendChild(img1);
+
+    const plus = document.createElement('div');
+    plus.className = 'plus-equal';
+    plus.textContent = '+';
+    row.appendChild(plus);
+
+    const img2 = document.createElement('img');
+    img2.src = eq.second;
+    row.appendChild(img2);
+
+    const equal = document.createElement('div');
+    equal.className = 'plus-equal';
+    equal.textContent = '=';
+    row.appendChild(equal);
+
+    const ansImg = document.createElement('img');
+    ansImg.src = eq.answer;
+    row.appendChild(ansImg);
+
+    solvedDiv.appendChild(row);
+  }
+
+  function removePic(img) {
+    if(img && img.parentNode) {
+      img.parentNode.removeChild(img);
+    }
+  }
+
+  function clearSelection() {
+    if(selectedFirst) selectedFirst.classList.remove('selected');
+    if(selectedSecond) selectedSecond.classList.remove('selected');
+    selectedFirst = null;
+    selectedSecond = null;
+  }
+</script>
+
+</body>
+</html>
